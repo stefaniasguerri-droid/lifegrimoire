@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Grimoire — Planner Botanico & Alchemico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: { 50: '#faf7f2', 100: '#f4efe6', 200: '#e8decb', 300: '#d7c7aa', 400: '#c5b08e' },
+                        grimoire: { lilac: '#7d4d82', softpurple: '#ede4f0', deepviolet: '#3a1f3c', plum: '#261028', sage: '#4f7359', darksage: '#24402b', moss: '#182b1d', gold: '#8a6318', darkgold: '#6e4e11' }
+                    },
+                    fontFamily: { serif: ['Cormorant Garamond', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4efe6;
+            color: #261028;
+            font-size: 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(125, 77, 130, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(79, 115, 89, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(138, 99, 24, 0.06) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+        .grimoire-card {
+            background: rgba(252, 249, 245, 0.96);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(125, 77, 130, 0.35);
+            box-shadow: 0 4px 20px rgba(58, 31, 60, 0.07), inset 0 0 15px rgba(215, 199, 170, 0.18);
+            position: relative;
+        }
+        .grimoire-card::before {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px; right: 3px; bottom: 3px;
+            border: 1px solid rgba(138, 99, 24, 0.18);
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .grimoire-card-interactive { transition: all 0.25s ease; }
+        .grimoire-card-interactive:hover {
+            border-color: rgba(125, 77, 130, 0.65);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(58, 31, 60, 0.12);
+        }
+        .floral-bg-pattern {
+            background-image: radial-gradient(rgba(125, 77, 130, 0.12) 1px, transparent 0);
+            background-size: 18px 18px;
+        }
+        .tab-btn.active {
+            color: #3a1f3c;
+            border-bottom: 2px solid #7d4d82;
+            font-weight: 700;
+        }
+        .moon-phase { letter-spacing: 0.12em; color: #8a6318; }
+        /* Maggiore leggibilità per testi secondari e piccoli */
+        .text-\[10px\] { font-size: 0.72rem !important; line-height: 1rem !important; }
+        .text-\[11px\] { font-size: 0.78rem !important; line-height: 1.15rem !important; }
+        .text-xs { font-size: 0.85rem !important; line-height: 1.25rem !important; }
+        [class*="text-grimoire-plum/4"],
+        [class*="text-grimoire-plum/5"],
+        [class*="text-grimoire-plum/6"],
+        [class*="text-grimoire-plum/7"] {
+            color: rgba(38, 16, 40, 0.84) !important;
+        }
+        .book-cover {
+            aspect-ratio: 2/3;
+            box-shadow: 4px 6px 14px rgba(38, 16, 40, 0.22), inset 3px 0 6px rgba(255,255,255,0.22);
+            border-left: 5px solid rgba(0,0,0,0.22);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f4efe6; }
+        ::-webkit-scrollbar-thumb { background: #7d4d82; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10 floral-bg-pattern">
+
+    <!-- Sigillo Superiore -->
+    <div class="w-full bg-grimoire-plum text-parchment-50 text-xs py-1.5 px-4 text-center font-serif tracking-widest flex items-center justify-center gap-3 border-b border-grimoire-gold/40">
+        <span class="text-[#e2c275] text-xs">☾ ☼ ☽</span>
+        <span>LIFE GRIMOIRE</span>
+        <span class="text-[#e2c275] text-xs">☾ ☼ ☽</span>
+    </div>
+
+    <!-- Header -->
+    <header class="grimoire-card sticky top-0 z-40 border-b border-grimoire-lilac/30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-grimoire-plum flex items-center justify-center border border-[#e2c275]/60 text-[#e2c275] shadow-md shrink-0">
+                    <i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-serif font-bold text-xl sm:text-2xl text-grimoire-deepviolet tracking-wide truncate">Life Grimoire</h1>
+                    <p class="text-xs text-grimoire-deepviolet/85 font-serif italic truncate">Planner Botanico & Alchemico</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="exportFullBackup()" title="Esporta Backup JSON" class="p-2 bg-parchment-100 hover:bg-parchment-200 text-grimoire-deepviolet rounded-xl border border-grimoire-lilac/40 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Backup</span>
+                </button>
+                <button onclick="window.handleLogout && window.handleLogout()" id="btn-logout" title="Esci dall'account" class="hidden p-2 bg-parchment-100 hover:bg-rose-50 text-rose-700 rounded-xl border border-rose-200 transition flex items-center gap-1 text-xs">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+                <span id="cloud-sync-badge" class="text-[11px] font-sans px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-300 hidden sm:inline-flex items-center gap-1">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Connessione...
+                </span>
+            </div>
+        </div>
+
+        <!-- Navigazione Desktop -->
+        <div class="hidden md:flex justify-center border-t border-grimoire-lilac/20 bg-parchment-50/80 overflow-x-auto">
+            <div class="flex space-x-6 text-sm px-4">
+                <button onclick="switchMainTab('home')" id="nav-home" class="tab-btn active py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="sparkles" class="w-4 h-4"></i> Panoramica</button>
+                <button onclick="switchMainTab('habits')" id="nav-habits" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="check-square" class="w-4 h-4"></i> Abitudini</button>
+                <button onclick="switchMainTab('pan')" id="nav-pan" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="flask-conical" class="w-4 h-4"></i> Project Pan</button>
+                <button onclick="switchMainTab('glow')" id="nav-glow" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="flower-2" class="w-4 h-4"></i> Glow Up</button>
+                <button onclick="switchMainTab('books')" id="nav-books" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="book-open" class="w-4 h-4"></i> Libri</button>
+                <button onclick="switchMainTab('trips')" id="nav-trips" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="compass" class="w-4 h-4"></i> Viaggi</button>
+                <button onclick="switchMainTab('finance')" id="nav-finance" class="tab-btn py-3 px-1 text-grimoire-plum hover:text-grimoire-deepviolet flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="coins" class="w-4 h-4"></i> Finanze</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+        <!-- ==================== PANORAMICA ==================== -->
+        <section id="sec-home" class="space-y-6">
+            <!-- 1. VISION BOARD IN CIMA -->
+            <div class="grimoire-card rounded-2xl p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="image" class="w-5 h-5 text-grimoire-lilac"></i> Vision Board</h2>
+                    <button onclick="openModal('vision-modal')" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Aggiungi</button>
+                </div>
+                <div id="vision-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- 2. GIORNO, LUNA, RUOTA DELL'ANNO & TAROCCHI -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 grimoire-card rounded-2xl p-5 flex flex-col justify-between gap-4 border-l-4 border-l-grimoire-gold">
+                    <div class="flex flex-wrap justify-between items-start gap-3">
+                        <div>
+                            <p class="moon-phase text-[11px] font-serif font-bold uppercase tracking-widest">☾ Oggi nel Grimorio ☽</p>
+                            <h2 id="home-today-date" class="font-serif text-2xl sm:text-3xl font-bold text-grimoire-deepviolet capitalize"></h2>
+                        </div>
+                        <div class="bg-grimoire-softpurple/90 border border-grimoire-lilac/40 rounded-xl px-4 py-2 text-right">
+                            <p id="home-moon-phase" class="font-serif font-bold text-base text-grimoire-deepviolet"></p>
+                            <p id="home-moon-detail" class="text-xs text-grimoire-plum/80"></p>
+                        </div>
+                    </div>
+                    <div class="bg-parchment-100 border border-grimoire-lilac/30 rounded-xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest font-serif font-bold text-grimoire-darksage">Prossima Festività — Ruota dell'Anno</p>
+                            <p id="home-sabbat-name" class="font-serif text-xl font-bold text-grimoire-deepviolet"></p>
+                            <p id="home-sabbat-date" class="text-xs text-grimoire-plum/80"></p>
+                        </div>
+                        <div class="text-center bg-white border border-grimoire-lilac/35 rounded-xl px-3.5 py-2 shrink-0">
+                            <span id="home-sabbat-days" class="font-serif text-2xl font-bold text-grimoire-deepviolet block leading-none"></span>
+                            <span class="text-[11px] text-grimoire-plum/70">giorni</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarocchi compatti -->
+                <div class="grimoire-card rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-gradient-to-b from-parchment-50 to-grimoire-softpurple/50">
+                    <div class="w-full flex justify-between items-center mb-1">
+                        <span class="text-[11px] font-serif font-bold uppercase tracking-widest text-grimoire-gold">✦ Tarocchi del Giorno</span>
+                        <button onclick="drawNewTarot()" class="text-xs font-medium text-grimoire-deepviolet hover:underline flex items-center gap-1"><i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Pesca</button>
+                    </div>
+                    <div class="my-1">
+                        <div id="tarot-symbol" class="text-3xl mb-1 text-grimoire-deepviolet"></div>
+                        <h3 id="tarot-name" class="font-serif text-xl font-bold text-grimoire-deepviolet leading-tight"></h3>
+                        <p id="tarot-arcana" class="text-[10px] uppercase tracking-wider text-grimoire-gold font-bold mt-0.5"></p>
+                    </div>
+                    <p id="tarot-meaning" class="text-sm text-grimoire-plum italic font-serif leading-snug"></p>
+                </div>
+            </div>
+
+            <!-- 3. I 4 TRACKER -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-darksage mb-1">Abitudini di Oggi</p>
+                    <p id="kpi-habits" class="font-serif text-3xl font-bold text-grimoire-deepviolet">0/0</p>
+                </div>
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-lilac mb-1">Libri Letti (Anno)</p>
+                    <p id="kpi-books" class="font-serif text-3xl font-bold text-grimoire-deepviolet">0</p>
+                </div>
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-gold mb-1">Prodotti Finiti (Anno)</p>
+                    <p id="kpi-pan" class="font-serif text-3xl font-bold text-grimoire-deepviolet">0</p>
+                </div>
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-deepviolet mb-1">Viaggi Fatti (Anno)</p>
+                    <p id="kpi-trips" class="font-serif text-3xl font-bold text-grimoire-deepviolet">0</p>
+                </div>
+            </div>
+
+            <!-- 4. PROMEMORIA, NOTE & INCOMBENZE -->
+            <div class="grimoire-card rounded-2xl p-5">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="scroll-text" class="w-5 h-5 text-grimoire-lilac"></i> Promemoria, Note & Incombenze</h2>
+                </div>
+                <form onsubmit="handleAddReminder(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4">
+                    <input type="text" id="rem-text" required placeholder="Scrivi nota o incombenza..." class="sm:col-span-2 bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs text-grimoire-deepviolet">
+                    <input type="url" id="rem-link" placeholder="Link opzionale (https://...)" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs text-grimoire-deepviolet">
+                    <div class="flex gap-2">
+                        <label class="flex-1 bg-parchment-100 hover:bg-parchment-200 border border-grimoire-lilac/40 rounded-xl px-2 py-2 text-[11px] font-medium text-grimoire-deepviolet text-center cursor-pointer truncate">
+                            <span id="rem-file-label">Allegato</span>
+                            <input type="file" id="rem-file" class="hidden" onchange="document.getElementById('rem-file-label').innerText = this.files[0]?.name || 'Allegato'">
+                        </label>
+                        <button type="submit" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-4 py-2 rounded-xl text-xs font-medium shrink-0">Aggiungi</button>
+                    </div>
+                </form>
+                <div id="reminders-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- ==================== ABITUDINI ==================== -->
+        <section id="sec-habits" class="space-y-6 hidden">
+            <div class="grimoire-card rounded-2xl p-5">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="check-square" class="w-5 h-5 text-grimoire-sage"></i> Habit Tracker Settimanale</h2>
+                    <form onsubmit="handleAddHabit(event)" class="flex gap-2">
+                        <input type="text" id="new-habit-name" required placeholder="Nuova abitudine..." class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-1.5 text-xs">
+                        <button type="submit" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-1.5 rounded-xl text-xs font-medium">+ Aggiungi</button>
+                    </form>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="font-serif uppercase text-grimoire-deepviolet border-b border-grimoire-lilac/30">
+                            <tr>
+                                <th class="py-2 pr-3">Abitudine</th>
+                                <th class="py-2 text-center">Lun</th><th class="py-2 text-center">Mar</th><th class="py-2 text-center">Mer</th>
+                                <th class="py-2 text-center">Gio</th><th class="py-2 text-center">Ven</th><th class="py-2 text-center">Sab</th><th class="py-2 text-center">Dom</th>
+                                <th class="py-2 text-right pl-2">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="habits-table-body" class="divide-y divide-grimoire-lilac/20"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Heatmap Annuale -->
+            <div class="grimoire-card rounded-2xl p-5">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-serif text-lg font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-grimoire-lilac"></i> Andamento Annuale</h3>
+                    <span id="heatmap-year" class="text-xs font-serif font-bold text-grimoire-gold"></span>
+                </div>
+                <div class="overflow-x-auto pb-2">
+                    <div id="habits-heatmap" class="flex gap-1 min-w-max"></div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 mt-2 text-[11px] text-grimoire-plum">
+                    <span>Meno</span>
+                    <span class="w-3 h-3 rounded-sm bg-parchment-200 inline-block"></span>
+                    <span class="w-3 h-3 rounded-sm bg-[#d9e2d5] inline-block"></span>
+                    <span class="w-3 h-3 rounded-sm bg-[#a5bfa0] inline-block"></span>
+                    <span class="w-3 h-3 rounded-sm bg-[#4f7359] inline-block"></span>
+                    <span class="w-3 h-3 rounded-sm bg-[#3a1f3c] inline-block"></span>
+                    <span>Più</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PROJECT PAN ==================== -->
+        <section id="sec-pan" class="space-y-6 hidden">
+            <div class="grimoire-card rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="flask-conical" class="w-5 h-5 text-grimoire-lilac"></i> Project Pan & Wishlist Dinamica</h2>
+                    <p class="text-xs text-grimoire-plum/80">Quando finisci un prodotto in uso, il primo in wishlist della stessa categoria si sblocca automaticamente.</p>
+                </div>
+                <form onsubmit="handleAddPanCategory(event)" class="flex gap-2">
+                    <input type="text" id="new-pan-cat" required placeholder="Nuova categoria..." class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-1.5 text-xs">
+                    <button type="submit" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-1.5 rounded-xl text-xs font-medium">+ Categoria</button>
+                </form>
+            </div>
+            <div id="pan-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== GLOW UP ==================== -->
+        <section id="sec-glow" class="space-y-6 hidden">
+            <div class="grimoire-card rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="flower-2" class="w-5 h-5 text-grimoire-lilac"></i> Glow Up Tracker</h2>
+                    <p class="text-xs text-grimoire-plum/80">Carica i progressi: il confronto <strong>Prima / Dopo</strong> si aggiorna automaticamente tra prima e ultima foto.</p>
+                </div>
+                <button onclick="openModal('glow-cat-modal')" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Nuova Categoria</button>
+            </div>
+            <div id="glow-categories-container" class="space-y-5"></div>
+        </section>
+
+        <!-- ==================== LIBRI ==================== -->
+        <section id="sec-books" class="space-y-6 hidden">
+            <div class="grimoire-card rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="book-open" class="w-5 h-5 text-grimoire-lilac"></i> Libreria & Letture</h2>
+                    <p class="text-xs text-grimoire-plum/80">La tua biblioteca illustrata a copertine.</p>
+                </div>
+                <button onclick="openBookModal()" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Aggiungi Libro</button>
+            </div>
+            <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+        </section>
+
+        <!-- ==================== VIAGGI ==================== -->
+        <section id="sec-trips" class="space-y-6 hidden">
+            <div class="grimoire-card rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-grimoire-deepviolet flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-grimoire-lilac"></i> Viaggi & Diario di Bordo</h2>
+                    <p class="text-xs text-grimoire-plum/80">Countdown, immagine della destinazione, modifica completa e diario giorno per giorno.</p>
+                </div>
+                <button onclick="openTripModal()" class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Nuovo Viaggio</button>
+            </div>
+            <div id="trips-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== FINANZE ==================== -->
+        <section id="sec-finance" class="space-y-6 hidden">
+            <div class="grid grid-cols-3 gap-3">
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <span class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-darksage">Entrate</span>
+                    <p id="fin-income" class="font-serif text-xl sm:text-2xl font-bold text-grimoire-darksage mt-1">+€0,00</p>
+                </div>
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <span class="text-[10px] uppercase font-serif font-bold tracking-widest text-rose-800">Uscite</span>
+                    <p id="fin-expense" class="font-serif text-xl sm:text-2xl font-bold text-rose-800 mt-1">-€0,00</p>
+                </div>
+                <div class="grimoire-card rounded-2xl p-4 text-center">
+                    <span class="text-[10px] uppercase font-serif font-bold tracking-widest text-grimoire-deepviolet">Saldo</span>
+                    <p id="fin-net" class="font-serif text-xl sm:text-2xl font-bold text-grimoire-deepviolet mt-1">€0,00</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="grimoire-card rounded-2xl p-5">
+                    <h3 class="font-serif text-lg font-bold text-grimoire-deepviolet mb-3">Nuovo Movimento</h3>
+                    <form onsubmit="handleAddFinanceTx(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="fin-type" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                                <option value="expense">Uscita</option>
+                                <option value="income">Entrata</option>
+                            </select>
+                            <input type="number" step="0.01" id="fin-amount" required placeholder="Importo €" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <input type="text" id="fin-desc" required placeholder="Descrizione..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="fin-cat" placeholder="Categoria (es. Casa)" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                            <input type="date" id="fin-date" required class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <button type="submit" class="w-full bg-grimoire-deepviolet hover:bg-grimoire-plum text-white py-2.5 rounded-xl text-xs font-medium">Registra Movimento</button>
+                    </form>
+                </div>
+                <div class="grimoire-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="font-serif text-lg font-bold text-grimoire-deepviolet mb-3">Distribuzione Uscite</h3>
+                    <div class="h-52 relative flex items-center justify-center">
+                        <canvas id="fin-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grimoire-card rounded-2xl p-5">
+                <h3 class="font-serif text-lg font-bold text-grimoire-deepviolet mb-3">Storico Movimenti</h3>
+                <div id="fin-tx-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigazione Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 grimoire-card border-t border-grimoire-lilac/35 z-30 px-2 py-2">
+        <div class="flex justify-around items-center text-[10px]">
+            <button onclick="switchMainTab('home')" id="mnav-home" class="flex flex-col items-center gap-0.5 text-grimoire-deepviolet font-bold"><i data-lucide="sparkles" class="w-4 h-4"></i>Home</button>
+            <button onclick="switchMainTab('habits')" id="mnav-habits" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="check-square" class="w-4 h-4"></i>Abitudini</button>
+            <button onclick="switchMainTab('pan')" id="mnav-pan" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="flask-conical" class="w-4 h-4"></i>Pan</button>
+            <button onclick="switchMainTab('glow')" id="mnav-glow" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="flower-2" class="w-4 h-4"></i>Glow</button>
+            <button onclick="switchMainTab('books')" id="mnav-books" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="book-open" class="w-4 h-4"></i>Libri</button>
+            <button onclick="switchMainTab('trips')" id="mnav-trips" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="compass" class="w-4 h-4"></i>Viaggi</button>
+            <button onclick="switchMainTab('finance')" id="mnav-finance" class="flex flex-col items-center gap-0.5 text-grimoire-plum/80"><i data-lucide="coins" class="w-4 h-4"></i>Finanze</button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALI INDIPENDENTI ==================== -->
+
+    <!-- Modale Vision Board -->
+    <div id="vision-modal" class="fixed inset-0 bg-grimoire-deepviolet/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="grimoire-card w-full max-w-md rounded-2xl p-6 relative bg-parchment-50">
+            <button onclick="closeModal('vision-modal')" class="absolute top-4 right-4 text-grimoire-plum hover:text-grimoire-deepviolet"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet mb-4">Aggiungi alla Vision Board</h3>
+            <form onsubmit="handleAddVision(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">URL Immagine</label>
+                    <input type="url" id="vis-url" placeholder="https://..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Oppure carica immagine</label>
+                    <input type="file" id="vis-file" accept="image/*" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-1.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Oppure inserisci una frase breve</label>
+                    <textarea id="vis-quote" rows="2" placeholder="Una frase che ti ispira..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-grimoire-deepviolet hover:bg-grimoire-plum text-white py-2.5 rounded-xl text-xs font-medium shadow">Aggiungi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Nuova Categoria Glow Up -->
+    <div id="glow-cat-modal" class="fixed inset-0 bg-grimoire-deepviolet/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="grimoire-card w-full max-w-sm rounded-2xl p-6 relative bg-parchment-50">
+            <button onclick="closeModal('glow-cat-modal')" class="absolute top-4 right-4 text-grimoire-plum hover:text-grimoire-deepviolet"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet mb-4">Nuova Categoria Glow Up</h3>
+            <form onsubmit="handleAddGlowCategory(event)" class="space-y-3">
+                <input type="text" id="glow-cat-name" required placeholder="es. Pelle, Unghie, Viso..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                <button type="submit" class="w-full bg-grimoire-deepviolet hover:bg-grimoire-plum text-white py-2.5 rounded-xl text-xs font-medium">Crea Categoria</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Libro -->
+    <div id="book-modal" class="fixed inset-0 bg-grimoire-deepviolet/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="grimoire-card w-full max-w-md rounded-2xl p-6 relative bg-parchment-50">
+            <button onclick="closeModal('book-modal')" class="absolute top-4 right-4 text-grimoire-plum hover:text-grimoire-deepviolet"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet mb-4">Dettaglio Libro</h3>
+            <form onsubmit="handleSaveBook(event)" class="space-y-3">
+                <input type="hidden" id="book-id">
+                <input type="text" id="book-title" required placeholder="Titolo del libro" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                <input type="text" id="book-author" placeholder="Autore" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="book-status" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                        <option value="reading">In lettura</option>
+                        <option value="read">Letto</option>
+                        <option value="tbr">Da leggere</option>
+                    </select>
+                    <select id="book-rating" class="bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                        <option value="0">Senza voto</option>
+                        <option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option>
+                    </select>
+                </div>
+                <input type="url" id="book-cover" placeholder="URL copertina (opzionale)" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                <div class="flex items-center gap-2 text-xs">
+                    <label class="font-serif font-semibold text-grimoire-deepviolet">Colore copertina (se senza URL):</label>
+                    <input type="color" id="book-color" value="#3a1f3c" class="w-8 h-6 rounded border-0 cursor-pointer">
+                </div>
+                <button type="submit" class="w-full bg-grimoire-deepviolet hover:bg-grimoire-plum text-white py-2.5 rounded-xl text-xs font-medium">Salva Libro</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Viaggio (INDIPENDENTE & EDITABILE CON DIARIO) -->
+    <div id="trip-modal" class="fixed inset-0 bg-grimoire-deepviolet/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="grimoire-card w-full max-w-lg rounded-2xl p-6 relative bg-parchment-50 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('trip-modal')" class="absolute top-4 right-4 text-grimoire-plum hover:text-grimoire-deepviolet"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 id="trip-modal-title" class="font-serif text-xl font-bold text-grimoire-deepviolet mb-4">Nuovo Viaggio</h3>
+            <form onsubmit="handleSaveTrip(event)" class="space-y-3">
+                <input type="hidden" id="trip-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Destinazione</label>
+                        <input type="text" id="trip-dest" required placeholder="es. Edimburgo, Kyoto..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Data Partenza</label>
+                        <input type="date" id="trip-date" required class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">URL Immagine Destinazione (opzionale)</label>
+                    <input type="url" id="trip-img" placeholder="https://..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Note generali / Checklist (una riga per voce)</label>
+                    <textarea id="trip-notes" rows="2" placeholder="Passaporto&#10;Prenotare museo..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Diario / Itinerario Giorno per Giorno</label>
+                    <p class="text-[11px] text-grimoire-plum/80 mb-1">Scrivi una riga per giorno (es: <em>Giorno 1: Arrivo e passeggiata nel centro storico</em>)</p>
+                    <textarea id="trip-diary" rows="4" placeholder="Giorno 1: Arrivo...&#10;Giorno 2: Visita al castello..." class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-3 py-2 text-xs"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-grimoire-deepviolet hover:bg-grimoire-plum text-white py-2.5 rounded-xl text-xs font-medium shadow">Salva Viaggio</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Autenticazione Firebase -->
+    <div id="auth-modal" class="fixed inset-0 bg-grimoire-deepviolet/80 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden">
+        <div class="grimoire-card w-full max-w-md rounded-2xl p-8 relative bg-parchment-50 shadow-2xl text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-grimoire-softpurple flex items-center justify-center text-grimoire-deepviolet border border-grimoire-lilac/40 shadow-inner">
+                <i data-lucide="moon" class="w-7 h-7"></i>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-grimoire-deepviolet mb-1">Accesso a Life Grimoire</h2>
+            <p class="text-xs text-grimoire-plum/85 mb-6 italic">Accedi con email e password per sincronizzare il planner tra tutti i tuoi dispositivi.</p>
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Email</label>
+                    <input type="email" id="auth-email" required placeholder="tuo@email.com" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-4 py-2.5 text-sm text-grimoire-deepviolet focus:outline-none focus:border-grimoire-lilac">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-semibold text-grimoire-deepviolet mb-1">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-white border border-grimoire-lilac/40 rounded-xl px-4 py-2.5 text-sm text-grimoire-deepviolet focus:outline-none focus:border-grimoire-lilac">
+                </div>
+                <div id="auth-error" class="text-rose-800 text-xs bg-rose-50 border border-rose-200 p-2.5 rounded-xl hidden"></div>
+                <div class="flex gap-3 pt-2">
+                    <button onclick="window.handleLogin()" class="flex-1 bg-grimoire-deepviolet hover:bg-grimoire-plum text-white font-medium py-3 rounded-xl text-xs shadow-md transition">Accedi</button>
+                    <button onclick="window.handleRegister()" class="flex-1 bg-parchment-100 hover:bg-parchment-200 text-grimoire-deepviolet border border-grimoire-lilac/40 font-medium py-3 rounded-xl text-xs transition">Registrati</button>
+                </div>
+                <button onclick="document.getElementById('auth-modal').classList.add('hidden')" class="w-full text-xs text-grimoire-plum/80 hover:text-grimoire-deepviolet underline pt-1">Continua solo in locale (senza sync cloud)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOGICA APPLICAZIONE ==================== -->
+    <script>
+        const STORAGE_KEY = 'life_grimoire_v1';
+        let finChartInstance = null;
+
+        const defaultState = () => ({
+            vision: [
+                { id: 'v1', type: 'quote', text: 'La calma è la forma più potente di magia.' },
+                { id: 'v2', type: 'quote', text: 'Piccoli rituali quotidiani creano grandi trasformazioni.' }
+            ],
+            reminders: [
+                { id: 'r1', text: 'Bere almeno 1.5L di tisana o acqua oggi', link: '', fileName: '', done: false }
+            ],
+            tarotDaily: { date: '', card: null },
+            habits: [
+                { id: 'h1', name: 'Lettura 20 min', log: {} },
+                { id: 'h2', name: 'Skincare serale', log: {} },
+                { id: 'h3', name: 'Camminata all’aria aperta', log: {} }
+            ],
+            panCategories: [
+                { id: 'pc1', name: 'Skincare', active: [{ id: 'pa1', name: 'Siero Niacinamide', pct: 45 }], wishlist: [{ id: 'pw1', name: 'Siero Vitamina C' }], finished: [] },
+                { id: 'pc2', name: 'Make-up', active: [{ id: 'pa2', name: 'Mascara nero', pct: 70 }], wishlist: [{ id: 'pw2', name: 'Mascara volumizzante' }], finished: [] }
+            ],
+            glowCategories: [
+                { id: 'gc1', name: 'Ciglia', entries: [] },
+                { id: 'gc2', name: 'Capelli', entries: [] },
+                { id: 'gc3', name: 'Corpo', entries: [] }
+            ],
+            books: [
+                { id: 'b1', title: 'Circe', author: 'Madeline Miller', status: 'read', rating: 5, cover: '', color: '#5c4b66', year: new Date().getFullYear() }
+            ],
+            trips: [
+                { id: 't1', dest: 'Edimburgo', date: `${new Date().getFullYear() + 1}-05-15`, img: '', notes: 'Passaporto\nK-way', diary: 'Giorno 1: Arrivo e passeggiata sul Royal Mile\nGiorno 2: Castello e Victoria Street' }
+            ],
+            financeTx: []
+        });
+
+        let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            if (typeof window.__syncToCloud === 'function') {
+                window.__syncToCloud(db);
+            }
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function formatEUR(v) {
+            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Number(v) || 0);
+        }
+        function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+        let activeTab = 'home';
+        function switchMainTab(tab) {
+            activeTab = tab;
+            ['home', 'habits', 'pan', 'glow', 'books', 'trips', 'finance'].forEach(t => {
+                document.getElementById('sec-' + t)?.classList.toggle('hidden', t !== tab);
+                const nav = document.getElementById('nav-' + t);
+                if (nav) nav.classList.toggle('active', t === tab);
+                const mnav = document.getElementById('mnav-' + t);
+                if (mnav) mnav.className = t === tab ? 'flex flex-col items-center gap-0.5 text-grimoire-deepviolet font-bold' : 'flex flex-col items-center gap-0.5 text-grimoire-plum/80';
+            });
+            renderCurrentTab();
+        }
+
+        function renderCurrentTab() {
+            if (activeTab === 'home') renderHome();
+            else if (activeTab === 'habits') renderHabits();
+            else if (activeTab === 'pan') renderPan();
+            else if (activeTab === 'glow') renderGlow();
+            else if (activeTab === 'books') renderBooks();
+            else if (activeTab === 'trips') renderTrips();
+            else if (activeTab === 'finance') renderFinance();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // === TAROCCHI COMPLETÌ (78 CARTE) ===
+        const MAJOR_ARCANA = [
+            ['Il Matto', 'Nuovi inizi, spontaneità e fiducia nel percorso.'],
+            ['Il Mago', 'Potere personale, creatività e manifestazione.'],
+            ['La Papessa', 'Intuizione, saggezza interiore e mistero.'],
+            ['L’Imperatrice', 'Abbondanza, fertilità e cura di sé.'],
+            ['L’Imperatore', 'Struttura, stabilità e disciplina.'],
+            ['Il Papa', 'Tradizione, guida spirituale e conoscenza.'],
+            ['Gli Amanti', 'Armonia, scelte consapevoli e connessione.'],
+            ['Il Carro', 'Determinazione, slancio e vittoria.'],
+            ['La Forza', 'Coraggio gentile, pazienza e padronanza.'],
+            ['L’Eremita', 'Introspezione, silenzio e luce interiore.'],
+            ['La Ruota della Fortuna', 'Cicli che cambiano e svolte inattese.'],
+            ['La Giustizia', 'Equilibrio, chiarezza e verità.'],
+            ['L’Appeso', 'Nuova prospettiva, attesa e resa.'],
+            ['La Morte', 'Trasformazione profonda e rinascita.'],
+            ['La Temperanza', 'Alchimia, misura e guarigione.'],
+            ['Il Diavolo', 'Attaccamenti da sciogliere e desiderio.'],
+            ['La Torre', 'Crollo improvviso che apre alla verità.'],
+            ['La Stella', 'Speranza, ispirazione e serenità.'],
+            ['La Luna', 'Sogni, inconscio e intuizioni sottili.'],
+            ['Il Sole', 'Gioia, vitalità e chiarezza radiosa.'],
+            ['Il Giudizio', 'Risveglio, chiamata e bilanci.'],
+            ['Il Mondo', 'Compimento, pienezza e successo.']
+        ];
+        const SUITS = [
+            { name: 'Coppe', sym: '🍷', theme: 'emozioni, legami e intuizione' },
+            { name: 'Bastoni', sym: '🪄', theme: 'passione, azione ed energia' },
+            { name: 'Spade', sym: '⚔️', theme: 'mente, chiarezza e decisioni' },
+            { name: 'Denari', sym: '🪙', theme: 'concretezza, corpo e abbondanza' }
+        ];
+        const RANKS = ['Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Otto', 'Nove', 'Dieci', 'Fante', 'Cavaliere', 'Regina', 'Re'];
+        const TAROT_DECK = [
+            ...MAJOR_ARCANA.map(([name, meaning]) => ({ name, arcana: 'Arcano Maggiore', symbol: '✦', meaning })),
+            ...SUITS.flatMap(s => RANKS.map(r => ({ name: `${r} di ${s.name}`, arcana: 'Arcano Minore', symbol: s.sym, meaning: `Energia di ${s.theme} legata a ${r.toLowerCase()}.` })))
+        ];
+
+        function ensureDailyTarot() {
+            const tk = todayKey();
+            if (!db.tarotDaily || db.tarotDaily.date !== tk || !db.tarotDaily.card) {
+                const idx = Math.floor(Math.random() * TAROT_DECK.length);
+                db.tarotDaily = { date: tk, card: TAROT_DECK[idx] };
+                saveState();
+            }
+        }
+        function drawNewTarot() {
+            const idx = Math.floor(Math.random() * TAROT_DECK.length);
+            db.tarotDaily = { date: todayKey(), card: TAROT_DECK[idx] };
+            saveState();
+            renderHome();
+        }
+
+        // === LUNA & RUOTA DELL'ANNO ===
+        function getMoonStatus(date = new Date()) {
+            const synodic = 29.53058867;
+            const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+            const diffDays = (date.getTime() - knownNewMoon.getTime()) / 86400000;
+            const age = ((diffDays % synodic) + synodic) % synodic;
+            const illum = Math.round((1 - Math.cos((age / synodic) * 2 * Math.PI)) * 50);
+            let phase = 'Luna Nuova 🌑';
+            if (age < 1.84) phase = 'Luna Nuova 🌑';
+            else if (age < 5.53) phase = 'Luna Crescente 🌒';
+            else if (age < 9.22) phase = 'Primo Quarto 🌓';
+            else if (age < 12.91) phase = 'Gibbosa Crescente 🌔';
+            else if (age < 16.61) phase = 'Luna Piena 🌕';
+            else if (age < 20.30) phase = 'Gibbosa Calante 🌖';
+            else if (age < 23.99) phase = 'Ultimo Quarto 🌗';
+            else if (age < 27.68) phase = 'Luna Calante 🌘';
+            const signs = ['Ariete', 'Toro', 'Gemelli', 'Cancro', 'Leone', 'Vergine', 'Bilancia', 'Scorpione', 'Sagittario', 'Capricorno', 'Acquario', 'Pesci'];
+            const signIdx = Math.floor(((diffDays % 27.32166) + 27.32166) % 27.32166 / 27.32166 * 12) % 12;
+            return { phase, detail: `in ${signs[signIdx]} • ${illum}% illuminata` };
+        }
+        function getNextSabbat(date = new Date()) {
+            const y = date.getFullYear();
+            const list = [
+                { name: 'Imbolc', m: 2, d: 1 }, { name: 'Ostara', m: 3, d: 20 }, { name: 'Beltane', m: 5, d: 1 },
+                { name: 'Litha', m: 6, d: 21 }, { name: 'Lammas / Lughnasadh', m: 8, d: 1 }, { name: 'Mabon', m: 9, d: 22 },
+                { name: 'Samhain', m: 10, d: 31 }, { name: 'Yule', m: 12, d: 21 }
+            ];
+            const now = new Date(y, date.getMonth(), date.getDate());
+            let candidates = list.map(s => ({ ...s, dt: new Date(y, s.m - 1, s.d) })).filter(s => s.dt >= now);
+            if (!candidates.length) candidates = [{ ...list[0], dt: new Date(y + 1, list[0].m - 1, list[0].d) }];
+            const next = candidates[0];
+            const days = Math.ceil((next.dt - now) / 86400000);
+            return { name: next.name, dateStr: next.dt.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }), days };
+        }
+
+        // === RENDER PANORAMICA ===
+        function renderHome() {
+            const now = new Date();
+            document.getElementById('home-today-date').innerText = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const moon = getMoonStatus(now);
+            document.getElementById('home-moon-phase').innerText = moon.phase;
+            document.getElementById('home-moon-detail').innerText = moon.detail;
+            const sab = getNextSabbat(now);
+            document.getElementById('home-sabbat-name').innerText = sab.name;
+            document.getElementById('home-sabbat-date').innerText = sab.dateStr;
+            document.getElementById('home-sabbat-days').innerText = sab.days;
+
+            ensureDailyTarot();
+            const card = db.tarotDaily.card;
+            document.getElementById('tarot-symbol').innerText = card.symbol;
+            document.getElementById('tarot-name').innerText = card.name;
+            document.getElementById('tarot-arcana').innerText = card.arcana;
+            document.getElementById('tarot-meaning').innerText = card.meaning;
+
+            // 4 KPI
+            const tk = todayKey();
+            const doneToday = db.habits.filter(h => h.log && h.log[tk]).length;
+            const curYear = now.getFullYear();
+            document.getElementById('kpi-habits').innerText = `${doneToday}/${db.habits.length}`;
+            document.getElementById('kpi-books').innerText = db.books.filter(b => b.status === 'read' && (!b.year || Number(b.year) === curYear)).length;
+            document.getElementById('kpi-pan').innerText = db.panCategories.reduce((acc, c) => acc + (c.finished || []).filter(f => !f.date || f.date.startsWith(String(curYear))).length, 0);
+            document.getElementById('kpi-trips').innerText = db.trips.filter(t => t.date && new Date(t.date) <= now && t.date.startsWith(String(curYear))).length;
+
+            // Vision Board
+            const vg = document.getElementById('vision-grid');
+            vg.innerHTML = db.vision.map((v, i) => `
+                <div draggable="true"
+                     ondragstart="handleVisionDragStart(event, ${i})"
+                     ondragover="handleVisionDragOver(event)"
+                     ondrop="handleVisionDrop(event, ${i})"
+                     ondragend="handleVisionDragEnd(event)"
+                     class="relative group rounded-xl overflow-hidden border border-grimoire-lilac/35 bg-white aspect-square flex items-center justify-center shadow-sm cursor-grab active:cursor-grabbing transition">
+                    ${v.type === 'image' ? `<img src="${esc(v.url)}" class="w-full h-full object-cover pointer-events-none" alt="">` : `<p class="p-4 text-center font-serif italic text-base text-grimoire-deepviolet pointer-events-none">${esc(v.text)}</p>`}
+                    <div class="absolute top-1.5 left-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                        ${i > 0 ? `<button type="button" onclick="moveVision(${i}, -1)" title="Sposta prima" class="bg-grimoire-plum/90 hover:bg-grimoire-plum text-white rounded-full p-1"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>` : ''}
+                        ${i < db.vision.length - 1 ? `<button type="button" onclick="moveVision(${i}, 1)" title="Sposta dopo" class="bg-grimoire-plum/90 hover:bg-grimoire-plum text-white rounded-full p-1"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                    <button type="button" onclick="deleteVision('${v.id}')" class="absolute top-1.5 right-1.5 bg-grimoire-plum/90 hover:bg-grimoire-plum text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+            `).join('');
+
+            // Promemoria
+            const rl = document.getElementById('reminders-list');
+            rl.innerHTML = db.reminders.length ? db.reminders.map(r => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-grimoire-lilac/30">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleReminder('${r.id}')" class="w-4 h-4 accent-[#3a1f3c] shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm ${r.done ? 'line-through text-grimoire-plum/60' : 'text-grimoire-deepviolet font-medium'} break-words">${esc(r.text)}</p>
+                            <div class="flex flex-wrap gap-2 mt-0.5">
+                                ${r.link ? `<a href="${esc(r.link)}" target="_blank" class="text-xs text-grimoire-lilac font-medium hover:underline flex items-center gap-0.5"><i data-lucide="link" class="w-3 h-3"></i> Apri link</a>` : ''}
+                                ${r.fileName ? `<span class="text-xs text-grimoire-darksage flex items-center gap-0.5"><i data-lucide="paperclip" class="w-3 h-3"></i> ${esc(r.fileName)}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="editReminder('${r.id}')" class="p-1.5 text-grimoire-plum/80 hover:text-grimoire-deepviolet"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteReminder('${r.id}')" class="p-1.5 text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-sm italic text-grimoire-plum/70 text-center py-4 font-serif">Nessun promemoria per oggi.</p>';
+        }
+
+        function handleAddVision(e) {
+            e.preventDefault();
+            const url = document.getElementById('vis-url').value.trim();
+            const quote = document.getElementById('vis-quote').value.trim();
+            const file = document.getElementById('vis-file').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => { db.vision.unshift({ id: 'v' + Date.now(), type: 'image', url: ev.target.result }); saveState(); closeModal('vision-modal'); e.target.reset(); renderHome(); };
+                reader.readAsDataURL(file);
+            } else if (url) {
+                db.vision.unshift({ id: 'v' + Date.now(), type: 'image', url }); saveState(); closeModal('vision-modal'); e.target.reset(); renderHome();
+            } else if (quote) {
+                db.vision.unshift({ id: 'v' + Date.now(), type: 'quote', text: quote }); saveState(); closeModal('vision-modal'); e.target.reset(); renderHome();
+            }
+        }
+        function deleteVision(id) { db.vision = db.vision.filter(v => v.id !== id); saveState(); renderHome(); }
+
+        let draggedVisionIdx = null;
+        function handleVisionDragStart(e, idx) {
+            draggedVisionIdx = idx;
+            e.dataTransfer.effectAllowed = 'move';
+            e.currentTarget.classList.add('opacity-50', 'scale-95');
+        }
+        function handleVisionDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+        function handleVisionDrop(e, targetIdx) {
+            e.preventDefault();
+            if (draggedVisionIdx === null || draggedVisionIdx === targetIdx) return;
+            const [moved] = db.vision.splice(draggedVisionIdx, 1);
+            db.vision.splice(targetIdx, 0, moved);
+            draggedVisionIdx = null;
+            saveState();
+            renderHome();
+        }
+        function handleVisionDragEnd(e) {
+            e.currentTarget.classList.remove('opacity-50', 'scale-95');
+            draggedVisionIdx = null;
+        }
+        function moveVision(idx, delta) {
+            const newIdx = idx + delta;
+            if (newIdx < 0 || newIdx >= db.vision.length) return;
+            const [moved] = db.vision.splice(idx, 1);
+            db.vision.splice(newIdx, 0, moved);
+            saveState();
+            renderHome();
+        }
+
+        function handleAddReminder(e) {
+            e.preventDefault();
+            const text = document.getElementById('rem-text').value.trim();
+            const link = document.getElementById('rem-link').value.trim();
+            const file = document.getElementById('rem-file').files[0];
+            if (!text) return;
+            db.reminders.unshift({ id: 'r' + Date.now(), text, link, fileName: file ? file.name : '', done: false });
+            saveState(); e.target.reset(); document.getElementById('rem-file-label').innerText = 'Allegato'; renderHome();
+        }
+        function toggleReminder(id) { const r = db.reminders.find(x => x.id === id); if (r) { r.done = !r.done; saveState(); renderHome(); } }
+        function editReminder(id) { const r = db.reminders.find(x => x.id === id); if (!r) return; const nt = prompt('Modifica promemoria:', r.text); if (nt !== null && nt.trim()) { r.text = nt.trim(); saveState(); renderHome(); } }
+        function deleteReminder(id) { db.reminders = db.reminders.filter(x => x.id !== id); saveState(); renderHome(); }
+
+        // === ABITUDINI ===
+        function getCurrentWeekDates() {
+            const now = new Date();
+            const day = (now.getDay() + 6) % 7;
+            const monday = new Date(now); monday.setDate(now.getDate() - day);
+            return Array.from({ length: 7 }, (_, i) => {
+                const d = new Date(monday); d.setDate(monday.getDate() + i);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            });
+        }
+        function renderHabits() {
+            const days = getCurrentWeekDates();
+            const tb = document.getElementById('habits-table-body');
+            tb.innerHTML = db.habits.map(h => `
+                <tr>
+                    <td class="py-3 pr-3 font-medium text-grimoire-deepviolet text-sm">${esc(h.name)}</td>
+                    ${days.map(dk => `
+                        <td class="py-3 text-center">
+                            <input type="checkbox" ${h.log && h.log[dk] ? 'checked' : ''} onchange="toggleHabit('${h.id}','${dk}')" class="w-4 h-4 accent-[#4f7359] cursor-pointer">
+                        </td>
+                    `).join('')}
+                    <td class="py-3 text-right pl-2 whitespace-nowrap">
+                        <button onclick="editHabit('${h.id}')" class="p-1 text-grimoire-plum/80 hover:text-grimoire-deepviolet"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteHabit('${h.id}')" class="p-1 text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Heatmap annuale
+            const year = new Date().getFullYear();
+            document.getElementById('heatmap-year').innerText = year;
+            const hm = document.getElementById('habits-heatmap');
+            const colors = ['bg-parchment-200', 'bg-[#d9e2d5]', 'bg-[#a5bfa0]', 'bg-[#4f7359]', 'bg-[#3a1f3c]'];
+            let html = '';
+            const start = new Date(year, 0, 1);
+            const totalHabits = Math.max(1, db.habits.length);
+            for (let w = 0; w < 53; w++) {
+                html += '<div class="flex flex-col gap-1">';
+                for (let d = 0; d < 7; d++) {
+                    const cur = new Date(start); cur.setDate(start.getDate() + w * 7 + d);
+                    if (cur.getFullYear() !== year) { html += '<span class="w-3 h-3"></span>'; continue; }
+                    const key = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                    const count = db.habits.filter(h => h.log && h.log[key]).length;
+                    const lvl = count === 0 ? 0 : Math.min(4, Math.ceil((count / totalHabits) * 4));
+                    html += `<span title="${key}: ${count}/${db.habits.length}" class="w-3 h-3 rounded-sm ${colors[lvl]}"></span>`;
+                }
+                html += '</div>';
+            }
+            hm.innerHTML = html;
+        }
+        function handleAddHabit(e) { e.preventDefault(); const n = document.getElementById('new-habit-name').value.trim(); if (!n) return; db.habits.push({ id: 'h' + Date.now(), name: n, log: {} }); saveState(); e.target.reset(); renderHabits(); }
+        function toggleHabit(id, dk) { const h = db.habits.find(x => x.id === id); if (!h) return; h.log = h.log || {}; h.log[dk] = !h.log[dk]; saveState(); renderHabits(); }
+        function editHabit(id) { const h = db.habits.find(x => x.id === id); if (!h) return; const n = prompt('Modifica abitudine:', h.name); if (n && n.trim()) { h.name = n.trim(); saveState(); renderHabits(); } }
+        function deleteHabit(id) { db.habits = db.habits.filter(x => x.id !== id); saveState(); renderHabits(); }
+
+        // === PROJECT PAN ===
+        function renderPan() {
+            const g = document.getElementById('pan-categories-grid');
+            g.innerHTML = db.panCategories.map(c => `
+                <div class="grimoire-card rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center border-b border-grimoire-lilac/25 pb-2">
+                        <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet">${esc(c.name)}</h3>
+                        <button onclick="deletePanCategory('${c.id}')" class="text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold tracking-widest text-grimoire-darksage mb-1.5">In Uso</p>
+                        <div class="space-y-2">
+                            ${(c.active || []).map(p => `
+                                <div class="bg-white border border-grimoire-lilac/30 rounded-xl p-2.5">
+                                    <div class="flex justify-between items-center text-xs mb-1">
+                                        <span class="font-medium text-grimoire-deepviolet">${esc(p.name)}</span>
+                                        <button onclick="finishPanProduct('${c.id}','${p.id}')" class="text-[10px] bg-grimoire-darksage text-white px-2.5 py-0.5 rounded-lg font-medium">Finito ✓</button>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="${p.pct}" onchange="updatePanPct('${c.id}','${p.id}',this.value)" class="w-full accent-[#7d4d82]">
+                                </div>
+                            `).join('')}
+                            <form onsubmit="addPanActive(event,'${c.id}')" class="flex gap-1.5">
+                                <input type="text" required placeholder="+ Prodotto in uso..." class="flex-1 bg-white border border-grimoire-lilac/35 rounded-lg px-2.5 py-1.5 text-xs">
+                                <button class="bg-parchment-200 hover:bg-parchment-300 text-grimoire-deepviolet font-bold px-3 py-1 rounded-lg text-xs">+</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold tracking-widest text-grimoire-gold mb-1">Wishlist (in attesa)</p>
+                        <div class="space-y-1">
+                            ${(c.wishlist || []).map((w, i) => `
+                                <div class="flex justify-between items-center text-xs bg-parchment-100 rounded-lg px-2.5 py-1.5 ${i === 0 ? 'border border-grimoire-gold' : ''}">
+                                    <span class="text-grimoire-deepviolet font-medium">${i === 0 ? '✦ ' : ''}${esc(w.name)}</span>
+                                    <button onclick="deletePanWish('${c.id}','${w.id}')" class="text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            `).join('')}
+                            <form onsubmit="addPanWish(event,'${c.id}')" class="flex gap-1.5 mt-1">
+                                <input type="text" required placeholder="+ Aggiungi in wishlist..." class="flex-1 bg-white border border-grimoire-lilac/35 rounded-lg px-2.5 py-1.5 text-xs">
+                                <button class="bg-parchment-200 hover:bg-parchment-300 text-grimoire-deepviolet font-bold px-3 py-1 rounded-lg text-xs">+</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="text-xs text-grimoire-plum">Finiti in questa categoria: <strong>${(c.finished || []).length}</strong></p>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        function handleAddPanCategory(e) { e.preventDefault(); const n = document.getElementById('new-pan-cat').value.trim(); if (!n) return; db.panCategories.push({ id: 'pc' + Date.now(), name: n, active: [], wishlist: [], finished: [] }); saveState(); e.target.reset(); renderPan(); }
+        function deletePanCategory(id) { db.panCategories = db.panCategories.filter(c => c.id !== id); saveState(); renderPan(); }
+        function addPanActive(e, cid) { e.preventDefault(); const inp = e.target.querySelector('input'); const c = db.panCategories.find(x => x.id === cid); if (c && inp.value.trim()) { c.active.push({ id: 'pa' + Date.now(), name: inp.value.trim(), pct: 0 }); saveState(); renderPan(); } }
+        function addPanWish(e, cid) { e.preventDefault(); const inp = e.target.querySelector('input'); const c = db.panCategories.find(x => x.id === cid); if (c && inp.value.trim()) { c.wishlist.push({ id: 'pw' + Date.now(), name: inp.value.trim() }); saveState(); renderPan(); } }
+        function updatePanPct(cid, pid, val) { const c = db.panCategories.find(x => x.id === cid); const p = c?.active.find(x => x.id === pid); if (p) { p.pct = Number(val); saveState(); } }
+        function finishPanProduct(cid, pid) {
+            const c = db.panCategories.find(x => x.id === cid); if (!c) return;
+            const idx = c.active.findIndex(x => x.id === pid); if (idx === -1) return;
+            const [item] = c.active.splice(idx, 1);
+            c.finished = c.finished || []; c.finished.push({ name: item.name, date: todayKey() });
+            if (c.wishlist && c.wishlist.length > 0) {
+                const next = c.wishlist.shift();
+                c.active.push({ id: 'pa' + Date.now(), name: next.name, pct: 0 });
+            }
+            saveState(); renderPan();
+        }
+        function deletePanWish(cid, wid) { const c = db.panCategories.find(x => x.id === cid); if (c) { c.wishlist = c.wishlist.filter(x => x.id !== wid); saveState(); renderPan(); } }
+
+        // === GLOW UP ===
+        function renderGlow() {
+            const cont = document.getElementById('glow-categories-container');
+            cont.innerHTML = db.glowCategories.map(cat => {
+                const sorted = [...(cat.entries || [])].sort((a, b) => a.date.localeCompare(b.date));
+                const first = sorted[0], last = sorted[sorted.length - 1];
+                const hasCompare = sorted.length >= 2 && first.img && last.img;
+                return `
+                <div class="grimoire-card rounded-2xl p-5 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet">${esc(cat.name)}</h3>
+                        <button onclick="deleteGlowCategory('${cat.id}')" class="text-xs text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                    ${hasCompare ? `
+                        <div class="grid grid-cols-2 gap-3 bg-parchment-100 p-3 rounded-xl border border-grimoire-gold/50">
+                            <div><p class="text-[10px] uppercase font-bold text-grimoire-plum mb-1">Prima (${first.date})</p><img src="${esc(first.img)}" class="w-full h-44 object-cover rounded-lg"></div>
+                            <div><p class="text-[10px] uppercase font-bold text-grimoire-darksage mb-1">Dopo (${last.date})</p><img src="${esc(last.img)}" class="w-full h-44 object-cover rounded-lg"></div>
+                        </div>
+                    ` : ''}
+                    <form onsubmit="handleAddGlowEntry(event,'${cat.id}')" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input type="date" required value="${todayKey()}" class="bg-white border border-grimoire-lilac/40 rounded-xl px-2.5 py-1.5 text-xs">
+                        <input type="text" placeholder="Nota progresso..." class="bg-white border border-grimoire-lilac/40 rounded-xl px-2.5 py-1.5 text-xs">
+                        <input type="file" accept="image/*" class="bg-white border border-grimoire-lilac/40 rounded-xl px-2 py-1 text-[11px]">
+                        <button class="bg-grimoire-deepviolet hover:bg-grimoire-plum text-white rounded-xl py-1.5 text-xs font-medium">+ Salva Progresso</button>
+                    </form>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        ${sorted.map(en => `
+                            <div class="bg-white border border-grimoire-lilac/30 rounded-xl p-2 text-xs relative">
+                                ${en.img ? `<img src="${esc(en.img)}" class="w-full h-24 object-cover rounded-lg mb-1">` : ''}
+                                <p class="font-bold text-[10px] text-grimoire-gold">${en.date}</p>
+                                <p class="text-xs text-grimoire-plum">${esc(en.note)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        function handleAddGlowCategory(e) { e.preventDefault(); const n = document.getElementById('glow-cat-name').value.trim(); if (!n) return; db.glowCategories.push({ id: 'gc' + Date.now(), name: n, entries: [] }); saveState(); e.target.reset(); closeModal('glow-cat-modal'); renderGlow(); }
+        function deleteGlowCategory(id) { db.glowCategories = db.glowCategories.filter(x => x.id !== id); saveState(); renderGlow(); }
+        function handleAddGlowEntry(e, cid) {
+            e.preventDefault();
+            const cat = db.glowCategories.find(x => x.id === cid); if (!cat) return;
+            const date = e.target[0].value, note = e.target[1].value.trim(), file = e.target[2].files[0];
+            const push = img => { cat.entries = cat.entries || []; cat.entries.push({ id: 'ge' + Date.now(), date, note, img }); saveState(); renderGlow(); };
+            if (file) { const r = new FileReader(); r.onload = ev => push(ev.target.result); r.readAsDataURL(file); }
+            else push('');
+        }
+
+        // === LIBRI ===
+        function renderBooks() {
+            const g = document.getElementById('books-grid');
+            g.innerHTML = db.books.map(b => `
+                <div class="flex flex-col">
+                    <div class="book-cover rounded-r-lg rounded-l-sm overflow-hidden relative flex flex-col justify-between p-3 text-white" style="background:${b.cover ? '#2d1e2f' : (b.color || '#3a1f3c')}">
+                        ${b.cover ? `<img src="${esc(b.cover)}" class="absolute inset-0 w-full h-full object-cover">` : `<div class="relative z-10"><p class="font-serif font-bold text-base leading-tight">${esc(b.title)}</p><p class="text-xs opacity-90 mt-1 italic">${esc(b.author)}</p></div>`}
+                        <span class="relative z-10 self-start text-[10px] px-2 py-0.5 rounded-full bg-black/60 backdrop-blur">${b.status === 'read' ? 'Letto' : b.status === 'reading' ? 'In lettura' : 'Da leggere'}</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-1.5 text-xs">
+                        <span class="text-grimoire-gold">${'★'.repeat(b.rating || 0)}</span>
+                        <div class="flex gap-1">
+                            <button onclick="openBookModal('${b.id}')" class="text-grimoire-plum/80 hover:text-grimoire-deepviolet"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteBook('${b.id}')" class="text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        function openBookModal(id = '') {
+            const b = id ? db.books.find(x => x.id === id) : null;
+            document.getElementById('book-id').value = b?.id || '';
+            document.getElementById('book-title').value = b?.title || '';
+            document.getElementById('book-author').value = b?.author || '';
+            document.getElementById('book-status').value = b?.status || 'reading';
+            document.getElementById('book-rating').value = b?.rating || 0;
+            document.getElementById('book-cover').value = b?.cover || '';
+            document.getElementById('book-color').value = b?.color || '#3a1f3c';
+            openModal('book-modal');
+        }
+        function handleSaveBook(e) {
+            e.preventDefault();
+            const id = document.getElementById('book-id').value;
+            const obj = {
+                id: id || ('b' + Date.now()),
+                title: document.getElementById('book-title').value.trim(),
+                author: document.getElementById('book-author').value.trim(),
+                status: document.getElementById('book-status').value,
+                rating: Number(document.getElementById('book-rating').value),
+                cover: document.getElementById('book-cover').value.trim(),
+                color: document.getElementById('book-color').value,
+                year: new Date().getFullYear()
+            };
+            if (id) db.books = db.books.map(x => x.id === id ? obj : x);
+            else db.books.unshift(obj);
+            saveState(); closeModal('book-modal'); renderBooks();
+        }
+        function deleteBook(id) { db.books = db.books.filter(x => x.id !== id); saveState(); renderBooks(); }
+
+        // === VIAGGI (EDITABILI + DIARIO) ===
+        function renderTrips() {
+            const g = document.getElementById('trips-grid');
+            const now = new Date(); now.setHours(0, 0, 0, 0);
+            g.innerHTML = db.trips.map(t => {
+                const diff = t.date ? Math.ceil((new Date(t.date) - now) / 86400000) : null;
+                const badge = diff === null ? '' : diff >= 0 ? `Mancano ${diff} giorni` : 'Viaggio concluso';
+                const diaryLines = (t.diary || '').split('\n').filter(Boolean);
+                return `
+                <div class="grimoire-card rounded-2xl overflow-hidden flex flex-col">
+                    ${t.img ? `<img src="${esc(t.img)}" class="w-full h-40 object-cover">` : `<div class="w-full h-24 bg-gradient-to-r from-grimoire-plum to-grimoire-sage flex items-center justify-center text-parchment-50 font-serif text-xl italic">${esc(t.dest)}</div>`}
+                    <div class="p-4 space-y-2 flex-1">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h3 class="font-serif text-xl font-bold text-grimoire-deepviolet">${esc(t.dest)}</h3>
+                                <p class="text-xs text-grimoire-plum">${t.date || ''} • <span class="font-semibold text-grimoire-darksage">${badge}</span></p>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="openTripModal('${t.id}')" title="Modifica viaggio" class="p-1.5 bg-parchment-100 hover:bg-parchment-200 rounded-lg text-grimoire-deepviolet"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button onclick="deleteTrip('${t.id}')" title="Elimina" class="p-1.5 bg-parchment-100 hover:bg-rose-50 rounded-lg text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        ${t.notes ? `<p class="text-xs text-grimoire-plum bg-parchment-100 rounded-xl p-2.5 whitespace-pre-line">${esc(t.notes)}</p>` : ''}
+                        ${diaryLines.length ? `
+                            <div class="border-t border-grimoire-lilac/25 pt-2">
+                                <p class="text-[10px] uppercase font-bold tracking-widest text-grimoire-gold mb-1">Diario giorno per giorno</p>
+                                <ul class="text-xs space-y-1 text-grimoire-deepviolet">${diaryLines.map(l => `<li>• ${esc(l)}</li>`).join('')}</ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        function openTripModal(id = '') {
+            const t = id ? db.trips.find(x => x.id === id) : null;
+            document.getElementById('trip-modal-title').innerText = t ? 'Modifica Viaggio' : 'Nuovo Viaggio';
+            document.getElementById('trip-id').value = t?.id || '';
+            document.getElementById('trip-dest').value = t?.dest || '';
+            document.getElementById('trip-date').value = t?.date || '';
+            document.getElementById('trip-img').value = t?.img || '';
+            document.getElementById('trip-notes').value = t?.notes || '';
+            document.getElementById('trip-diary').value = t?.diary || '';
+            openModal('trip-modal');
+        }
+        function handleSaveTrip(e) {
+            e.preventDefault();
+            const id = document.getElementById('trip-id').value;
+            const obj = {
+                id: id || ('t' + Date.now()),
+                dest: document.getElementById('trip-dest').value.trim(),
+                date: document.getElementById('trip-date').value,
+                img: document.getElementById('trip-img').value.trim(),
+                notes: document.getElementById('trip-notes').value.trim(),
+                diary: document.getElementById('trip-diary').value.trim()
+            };
+            if (id) db.trips = db.trips.map(x => x.id === id ? obj : x);
+            else db.trips.unshift(obj);
+            saveState(); closeModal('trip-modal'); renderTrips();
+        }
+        function deleteTrip(id) { db.trips = db.trips.filter(x => x.id !== id); saveState(); renderTrips(); }
+
+        // === FINANZE ===
+        function renderFinance() {
+            const inc = db.financeTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+            const exp = db.financeTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+            document.getElementById('fin-income').innerText = '+' + formatEUR(inc);
+            document.getElementById('fin-expense').innerText = '-' + formatEUR(exp);
+            document.getElementById('fin-net').innerText = formatEUR(inc - exp);
+
+            const list = document.getElementById('fin-tx-list');
+            list.innerHTML = db.financeTx.length ? db.financeTx.map(t => `
+                <div class="flex justify-between items-center p-2.5 rounded-xl bg-white border border-grimoire-lilac/30 text-xs">
+                    <div><p class="font-medium text-grimoire-deepviolet">${esc(t.desc)}</p><p class="text-[11px] text-grimoire-plum/80">${t.date} • ${esc(t.cat || 'Generale')}</p></div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-serif font-bold text-sm ${t.type === 'expense' ? 'text-rose-800' : 'text-grimoire-darksage'}">${t.type === 'expense' ? '-' : '+'}${formatEUR(t.amount)}</span>
+                        <button onclick="deleteFinanceTx('${t.id}')" class="text-grimoire-plum/70 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-sm italic text-grimoire-plum/70 text-center py-4 font-serif">Nessun movimento registrato.</p>';
+
+            const catMap = {};
+            db.financeTx.filter(t => t.type === 'expense').forEach(t => { const k = t.cat || 'Generale'; catMap[k] = (catMap[k] || 0) + t.amount; });
+            const ctx = document.getElementById('fin-chart').getContext('2d');
+            if (finChartInstance) finChartInstance.destroy();
+            if (Object.keys(catMap).length) {
+                finChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#7d4d82', '#4f7359', '#8a6318', '#3a1f3c', '#b04848', '#a08960'], borderColor: '#faf7f2', borderWidth: 2 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+                });
+            }
+        }
+        function handleAddFinanceTx(e) {
+            e.preventDefault();
+            db.financeTx.unshift({
+                id: 'f' + Date.now(),
+                type: document.getElementById('fin-type').value,
+                amount: parseFloat(document.getElementById('fin-amount').value) || 0,
+                desc: document.getElementById('fin-desc').value.trim(),
+                cat: document.getElementById('fin-cat').value.trim() || 'Generale',
+                date: document.getElementById('fin-date').value
+            });
+            saveState(); e.target.reset(); document.getElementById('fin-date').value = todayKey(); renderFinance();
+        }
+        function deleteFinanceTx(id) { db.financeTx = db.financeTx.filter(t => t.id !== id); saveState(); renderFinance(); }
+
+        // === BACKUP ===
+        function exportFullBackup() {
+            const a = document.createElement('a');
+            a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(db, null, 2));
+            a.download = `life_grimoire_backup_${todayKey()}.json`;
+            a.click();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const fd = document.getElementById('fin-date'); if (fd) fd.value = todayKey();
+            renderCurrentTab();
+        });
+    </script>
+
+    <!-- ==================== FIREBASE CLOUD SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const badge = document.getElementById('cloud-sync-badge');
+        const logoutBtn = document.getElementById('btn-logout');
+        const authModal = document.getElementById('auth-modal');
+        const authError = document.getElementById('auth-error');
+
+        const setBadge = (text, cls) => {
+            if (!badge) return;
+            badge.className = `text-[11px] font-sans px-2.5 py-1 rounded-full font-semibold border hidden sm:inline-flex items-center gap-1 ${cls}`;
+            badge.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5"></i> ${text}`;
+            if (window.lucide) lucide.createIcons();
+        };
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2PwJdWkxIRka3evEgPHAQdw6zpluxA8A",
+            authDomain: "grimorio-finanziario.firebaseapp.com",
+            projectId: "grimorio-finanziario",
+            storageBucket: "grimorio-finanziario.firebasestorage.app",
+            messagingSenderId: "536997033539",
+            appId: "1:536997033539:web:404e88304ad19df95586f6",
+            measurementId: "G-TDW9Y9MSKZ"
+        };
+
+        try {
+            const appId = 'life-grimoire-app';
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const fsDb = getFirestore(app);
+            let unsubscribeSnap = null;
+
+            window.handleLogin = async () => {
+                authError.classList.add('hidden');
+                const email = document.getElementById('auth-email').value.trim();
+                const password = document.getElementById('auth-password').value;
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (err) {
+                    authError.innerText = 'Errore di accesso: ' + err.message;
+                    authError.classList.remove('hidden');
+                }
+            };
+
+            window.handleRegister = async () => {
+                authError.classList.add('hidden');
+                const email = document.getElementById('auth-email').value.trim();
+                const password = document.getElementById('auth-password').value;
+                try {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                } catch (err) {
+                    authError.innerText = 'Errore di registrazione: ' + err.message;
+                    authError.classList.remove('hidden');
+                }
+            };
+
+            window.handleLogout = async () => {
+                try { await signOut(auth); } catch (err) { console.error(err); }
+            };
+
+            onAuthStateChanged(auth, (user) => {
+                if (unsubscribeSnap) { unsubscribeSnap(); unsubscribeSnap = null; }
+                if (user) {
+                    authModal.classList.add('hidden');
+                    logoutBtn?.classList.remove('hidden');
+                    const docRef = doc(fsDb, 'artifacts', appId, 'users', user.uid, 'grimoire', 'state');
+                    let isApplyingRemote = false;
+
+                    window.__syncToCloud = async (data) => {
+                        if (isApplyingRemote) return;
+                        try {
+                            await setDoc(docRef, { payload: JSON.stringify(data), updatedAt: Date.now() });
+                            setBadge('Cloud sincronizzato', 'bg-emerald-100 text-emerald-900 border-emerald-300');
+                        } catch (err) {
+                            setBadge('Errore sync', 'bg-rose-100 text-rose-900 border-rose-300');
+                        }
+                    };
+
+                    unsubscribeSnap = onSnapshot(docRef, (snap) => {
+                        if (snap.exists() && snap.data()?.payload) {
+                            try {
+                                const remote = JSON.parse(snap.data().payload);
+                                isApplyingRemote = true;
+                                db = remote;
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+                                renderCurrentTab();
+                                setBadge('Cloud sincronizzato', 'bg-emerald-100 text-emerald-900 border-emerald-300');
+                            } finally {
+                                isApplyingRemote = false;
+                            }
+                        } else {
+                            window.__syncToCloud(db);
+                        }
+                    }, () => {
+                        setBadge('Locale (offline)', 'bg-amber-100 text-amber-900 border-amber-300');
+                    });
+                } else {
+                    window.__syncToCloud = null;
+                    logoutBtn?.classList.add('hidden');
+                    authModal.classList.remove('hidden');
+                    setBadge('In attesa login', 'bg-amber-100 text-amber-900 border-amber-300');
+                }
+            });
+        } catch (e) {
+            setBadge('Locale', 'bg-parchment-200 text-grimoire-deepviolet border-grimoire-lilac/40');
+        }
+    </script>
+</body>
+</html>
